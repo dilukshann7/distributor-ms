@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { PrismaClient } from "@prisma/client";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { hashPassword } from "../utils/password.js";
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -53,6 +54,10 @@ router.post(
         bonus,
         ...userFields
       } = userData;
+      if (userFields.password) {
+        userFields.password = await hashPassword(userFields.password);
+      }
+
       const user = await prisma.user.create({
         data: userFields,
       });
@@ -177,6 +182,12 @@ router.put(
         bonus,
         ...userFields
       } = userData;
+      if (userFields.password) {
+        userFields.password = await hashPassword(userFields.password);
+      } else {
+        delete userFields.password;
+      }
+
       const user = await prisma.user.update({
         where: { id },
         data: userFields,

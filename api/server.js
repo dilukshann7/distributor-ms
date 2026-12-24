@@ -18,9 +18,7 @@ if (result.error) {
   console.log(
     "DATABASE_URL loaded:",
     process.env.DATABASE_URL
-      ? "Yes (starts with: " +
-          process.env.DATABASE_URL.substring(0, 30) +
-          "...)"
+      ? "Yes"
       : "No",
   );
 }
@@ -44,9 +42,15 @@ import retailOrderRoutes from "./routes/retailorder.routes.js";
 import purchaseInvoiceRoutes from "./routes/purchaseinvoice.routes.js";
 import salesInvoiceRoutes from "./routes/salesinvoice.routes.js";
 import shipmentRoutes from "./routes/shipment.routes.js";
+import { requireAuth, requireUserAdminForWrites } from "./utils/requireAuth.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Never send password fields back to the browser.
+app.set("json replacer", (key, value) =>
+  key === "password" ? undefined : value,
+);
 
 app.use(express.static("dist"));
 app.use(cors());
@@ -61,7 +65,10 @@ app.set("trust proxy", 1);
 app.use(createSessionMiddleware());
 
 app.use("/api", authRoutes);
-app.use("/api/users", userRoutes);
+
+// Every route below this line needs a signed-in user.
+app.use("/api", requireAuth);
+app.use("/api/users", requireUserAdminForWrites, userRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api", employeeRoutes);

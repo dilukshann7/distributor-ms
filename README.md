@@ -11,12 +11,15 @@
 
 Academic project for the BSc (Hons) in Software Engineering at NIBM. A full-stack distribution management system with role-based dashboards, inventory, orders, deliveries, payments, and analytics.
 
+> [!WARNING]
+> **University coursework.** This is a demo, not a system for a real business. Use made-up data only.
+
 ## Highlights
 
 - Role-based access for management, operations, logistics, and suppliers
 - End-to-end order and delivery workflows
 - Inventory, payments, and reporting with PDF exports
-- REST API with session-based auth
+- REST API that needs a signed-in session, with hashed passwords
 
 ## Tech Stack
 
@@ -30,7 +33,6 @@ Academic project for the BSc (Hons) in Software Engineering at NIBM. A full-stac
 - [api/](api/) REST API and session handling
 - [src/](src/) SPA UI and assets
 - [prisma/](prisma/) database schema and seed
-- [docs/](docs/) diagrams and detailed documentation
 
 ## Quick Start
 
@@ -47,6 +49,8 @@ Create a `.env` file at the project root:
 ```bash
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DBNAME"
 PORT=3000
+SESSION_SECRET="a long random value"
+SEED_PASSWORD="a password for the demo accounts"
 ```
 
 3. Generate Prisma client and migrate your database
@@ -54,7 +58,10 @@ PORT=3000
 ```bash
 npx prisma generate
 npx prisma migrate dev
+npx prisma db seed
 ```
+
+Seeding creates one demo account per role, such as `owner@gmail.com`. They all use your `SEED_PASSWORD`.
 
 4. Run the API server
 
@@ -84,8 +91,6 @@ npm run electron:dev
 
 ## Docs
 
-- Overview: [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)
-- Class diagram: [docs/CLASS_DIAGRAM.md](docs/CLASS_DIAGRAM.md)
 - API routes: [api/README.md](api/README.md)
 
 ## License

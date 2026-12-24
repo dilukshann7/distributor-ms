@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { PrismaClient } from "@prisma/client";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { hashPassword, isHashed, verifyPassword } from "../utils/password.js";
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -33,13 +34,22 @@ router.post(
       },
     });
 
-    if (!user || user.password !== password) {
+    if (!user || !(await verifyPassword(password, user.password))) {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
+    if (!isHashed(user.password)) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { password: await hashPassword(password) },
+      });
+    }
+
+    const roleKey = user.role.toLowerCase().replace(/\s+/g, "_");
+
     let userId;
 
-    switch (user.role.toLowerCase()) {
+    switch (roleKey) {
       case "driver":
         userId = user.driverProfile.id;
         break;
@@ -70,7 +80,7 @@ router.post(
     }
 
     const mapRoleToPath = (role) => {
-      switch (role.toLowerCase()) {
+      switch (role) {
         case "driver":
           return "/driver";
         case "supplier":
@@ -99,7 +109,7 @@ router.post(
     req.session.userRole = user.role;
     req.session.userEmail = user.email;
 
-    const basePath = mapRoleToPath(user.role);
+    const basePath = mapRoleToPath(roleKey);
     const redirectUrl = ["/driver", "/supplier"].includes(basePath)
       ? `${basePath}?id=${userId}`
       : basePath;
