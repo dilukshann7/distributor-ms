@@ -1,64 +1,62 @@
+import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
+import { hashPassword } from "../api/utils/password.js";
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("Start seeding...");
 
+  if (!process.env.SEED_PASSWORD) {
+    throw new Error("Set SEED_PASSWORD in .env before seeding.");
+  }
+  const seedPassword = await hashPassword(process.env.SEED_PASSWORD);
+
   // Define all roles with their profile model names
   const roles = [
     {
       role: "Owner",
       email: "owner@gmail.com",
-      password: "owner",
       name: "Owner",
     },
     {
       role: "Manager",
       email: "manager@gmail.com",
-      password: "manager",
       name: "Manager",
     },
     {
       role: "Assistant Manager",
       email: "assistantmanager@gmail.com",
-      password: "assistantmanager",
       name: "Assistant Manager",
     },
     {
       role: "Driver",
       email: "driver@gmail.com",
-      password: "driver",
       name: "Driver",
     },
     {
       role: "Salesman",
       email: "salesman@gmail.com",
-      password: "salesman",
       name: "Salesman",
     },
     {
       role: "Stock Keeper",
       email: "stockkeeper@gmail.com",
-      password: "stockkeeper",
       name: "Stock Keeper",
     },
     {
       role: "Cashier",
       email: "cashier@gmail.com",
-      password: "cashier",
       name: "Cashier",
     },
     {
       role: "Supplier",
       email: "supplier@gmail.com",
-      password: "supplier",
       name: "Supplier",
     },
     {
       role: "Distributor",
       email: "distributor@gmail.com",
-      password: "distributor",
       name: "Distributor",
     },
   ];
@@ -73,7 +71,7 @@ async function main() {
       create: {
         name: roleData.name,
         email: roleData.email,
-        password: roleData.password,
+        password: seedPassword,
         role: roleData.role,
         phone: null,
         address: null,
